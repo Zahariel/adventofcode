@@ -16,7 +16,7 @@ def parse_button(button):
     num_parser = number.map(lambda n: lambda x: x * 10 + n)
     times_parser = (string("*") >> number).map(lambda n: lambda x: x * n)
     div_parser = (string("/") >> number).map(lambda n: lambda x: x // n)
-    arrow_parser = seq(decimal_digit, string("->") >> decimal_digit).map(lambda p: lambda x: int(str(x).replace(p[0], p[1])))
+    arrow_parser = seq(decimal_digit, string("->") >> decimal_digit).combine(lambda l,r: lambda x: int(str(x).replace(l, r)))
     oct_parser = string("oct").result(lambda x: int(f"{x:o}"))
     bksp_parser = string("bksp").result(lambda x: x // 10)
     # arrow_parser has to be before num_parser or | guesses wrong
