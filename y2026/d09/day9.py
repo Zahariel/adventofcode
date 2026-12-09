@@ -1,6 +1,6 @@
 import z3
 
-from coord_utils import Coord2D, ORTHO_DIRS
+from coord_utils import Coord2D
 
 POSSIBLE_CONNS = {
     ".": {Coord2D(0, -1), Coord2D(-1, 0), Coord2D(1, 0), Coord2D(0, 1)},
@@ -83,13 +83,14 @@ print(sum(cost(x, y, tile) for y, line in enumerate(fixed_grid) for x, tile in e
 
 s = z3.Solver()
 
+# edges between cells automatically use the same z3.Bool
 vars = [
     [
         (z3.Int(f"order_{x}_{y}"), {
-            Coord2D(-1, 0): z3.Bool(f"conn_{x}_{y}_w"),
-            Coord2D(1, 0): z3.Bool(f"conn_{x}_{y}_e"),
-            Coord2D(0, -1): z3.Bool(f"conn_{x}_{y}_n"),
-            Coord2D(0, 1): z3.Bool(f"conn_{x}_{y}_s"),
+            Coord2D(-1, 0): z3.Bool(f"horiz_{x}_{y}"),
+            Coord2D(1, 0): z3.Bool(f"horiz_{x+1}_{y}"),
+            Coord2D(0, -1): z3.Bool(f"vert_{x}_{y}"),
+            Coord2D(0, 1): z3.Bool(f"vert_{x}_{y+1}"),
         })
         for x, _ in enumerate(line)
     ] for y, line in enumerate(fixed_grid)
@@ -125,29 +126,20 @@ for y, line in enumerate(fixed_grid):
         # enforce inclusion in loop
         s.add(z3.PbEq([(conn, 1) for conn in conns.values()], 2))
 
-        # enforce connectivity
-        if x > 0:
-            _, west_conns = vars[y][x - 1]
-            s.add(west_conns[Coord2D(1, 0)] == conns[Coord2D(-1, 0)])
-        else:
+        # enforce no lines off the edge
+        if x == 0:
             s.add(z3.Not(conns[Coord2D(-1, 0)]))
         if x == len(line) - 1:
             s.add(z3.Not(conns[Coord2D(1, 0)]))
-
-        if y > 0:
-            _, north_conns = vars[y - 1][x]
-            s.add(north_conns[Coord2D(0, 1)] == conns[Coord2D(0, -1)])
-        else:
+        if y == 0:
             s.add(z3.Not(conns[Coord2D(0, -1)]))
         if y == len(fixed_grid) - 1:
             s.add(z3.Not(conns[Coord2D(0, 1)]))
 
         # enforce givens
         if len(lines[y][x]) == 2:
-            for conn in lines[y][x]:
-                s.add(conns[conn])
-            for conn in set(ORTHO_DIRS) - lines[y][x]:
-                s.add(z3.Not(conns[conn]))
+            for dir, conn in conns.items():
+                s.add(conn == (dir in lines[y][x]))
 
 assert s.check() == z3.sat
 m = s.model()
