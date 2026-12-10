@@ -43,6 +43,13 @@ class Coord2D(NamedTuple):
     def manhattan(self):
         return abs(self.x) + abs(self.y)
 
+    def in_bounds(self, grid):
+        return 0 <= self.y < len(grid) and 0 <= self.x < len(grid[self.y])
+
+    def ortho_neighbors(self):
+        for dir in ORTHO_DIRS:
+            yield self + dir
+
     def __add__(self, other):
         return Coord2D(self.x + other.x, self.y + other.y)
 
