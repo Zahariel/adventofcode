@@ -71,11 +71,8 @@ def get_size(portion):
 
 values = IP.singleton(2026)
 for idx, line in reversed(list(enumerate(lines))):
-    next_values = IP.empty()
-    for atom in values:
-        next_values |= reverse(line, atom.lower, atom.upper)
+    values = values.apply(lambda atom: reverse(line, atom.lower, atom.upper))
 
-    print(idx, get_size(next_values))
-    values = next_values
+    # print(idx, get_size(values), len(values))
 
 print(get_size(values))
