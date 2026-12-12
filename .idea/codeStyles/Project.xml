@@ -1,0 +1,10 @@
+<component name="ProjectCodeStyleConfiguration">
+  <code_scheme name="Project" version="173">
+    <Python>
+      <option name="CODE_STYLE_PROFILE" value="PY_CLASSIC_DEFAULTS" />
+    </Python>
+    <codeStyleSettings language="Python">
+      <option name="CODE_STYLE_PROFILE" value="PY_DEFAULT" />
+    </codeStyleSettings>
+  </code_scheme>
+</component>

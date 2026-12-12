@@ -1,8 +1,10 @@
 import operator
+from collections.abc import Sequence
 from math import sqrt
 
 from typing import NamedTuple, TypeVar
 
+T = TypeVar("T")
 
 def manhattan(coords1, coords2):
     return sum(abs(x - y) for (x, y) in zip(coords1, coords2))
@@ -45,6 +47,9 @@ class Coord2D(NamedTuple):
 
     def in_bounds(self, grid):
         return 0 <= self.y < len(grid) and 0 <= self.x < len(grid[self.y])
+
+    def index_into(self, grid:Sequence[Sequence[T]]) -> T:
+        return grid[self.y][self.x]
 
     def ortho_neighbors(self):
         for dir in ORTHO_DIRS:
